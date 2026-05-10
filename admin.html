@@ -53,7 +53,7 @@ select:focus{
       </h1>
 
       <p class="text-sm text-gray-500">
-        Thêm link nhanh cho 2 vợ chồng 😎
+        Add link siêu nhanh 😎
       </p>
 
     </div>
@@ -91,7 +91,7 @@ select:focus{
       id="note"
       rows="3"
       class="w-full p-4 rounded-2xl bg-slate-50 resize-none"
-      placeholder="Ví dụ: Ăn khá cuốn 😆"
+      placeholder="Ví dụ: Snack khá ngon 😆"
     ></textarea>
 
   </div>
@@ -190,7 +190,7 @@ select:focus{
 
 // ================= API =================
 const API_URL =
-"https://script.google.com/macros/s/AKfycbyYHP33ZU3my7csHHTnHWUHTnKWKA83ZOxakeMX2W1FPjobRjp-hVShGDeud-C_-7y6/exec";
+"https://script.google.com/macros/s/AKfycbz28Kk--pLq2nvg0pzIv0UOSnaB0WrytfGJDpDlzEpyxVPtK8E2TqMO9r2kMm0suwWq/exec";
 
 // ================= CUSTOM GROUP =================
 function handleCustomTag(){
@@ -266,30 +266,19 @@ async function addItem(){
   btn.innerText = "Đang thêm...";
   btn.disabled = true;
 
-  const body = {
-
-    action:"add",
-
-    id: generateId(title),
-
-    title,
-    note,
-    link,
-    tag
-  };
-
   try{
 
-    const res = await fetch(API_URL, {
+    // ================= GET API =================
+    const url =
+      API_URL +
+      "?action=add" +
+      "&id=" + encodeURIComponent(generateId(title)) +
+      "&title=" + encodeURIComponent(title) +
+      "&note=" + encodeURIComponent(note) +
+      "&link=" + encodeURIComponent(link) +
+      "&tag=" + encodeURIComponent(tag);
 
-      method:"POST",
-
-      headers:{
-        "Content-Type":"text/plain"
-      },
-
-      body: JSON.stringify(body)
-    });
+    const res = await fetch(url);
 
     const data = await res.json();
 
