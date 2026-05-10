@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>susoclink admin</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+body{
+  background:#f3f7fb;
+}
+
+.card{
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.05);
+}
+
+input,
+textarea,
+select{
+  outline:none;
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+  box-shadow:0 0 0 3px rgba(14,165,233,.2);
+}
+
+</style>
+
+</head>
+
+<body class="p-4 max-w-md mx-auto font-sans text-gray-800">
+
+<!-- HEADER -->
+<div class="mb-6">
+
+  <div class="flex items-center gap-3 mb-2">
+
+    <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl">
+      ⚙️
+    </div>
+
+    <div>
+
+      <h1 class="text-2xl font-bold">
+        susoclink admin
+      </h1>
+
+      <p class="text-sm text-gray-500">
+        Thêm link nhanh cho 2 vợ chồng 😎
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FORM -->
+<div class="bg-white rounded-3xl p-5 card">
+
+  <!-- TITLE -->
+  <div class="mb-4">
+
+    <label class="text-sm font-medium block mb-2">
+      Tên sản phẩm
+    </label>
+
+    <input
+      id="title"
+      class="w-full p-4 rounded-2xl bg-slate-50"
+      placeholder="Ví dụ: Rong biển rau câu"
+    >
+
+  </div>
+
+  <!-- NOTE -->
+  <div class="mb-4">
+
+    <label class="text-sm font-medium block mb-2">
+      Ghi chú
+    </label>
+
+    <textarea
+      id="note"
+      rows="3"
+      class="w-full p-4 rounded-2xl bg-slate-50 resize-none"
+      placeholder="Ví dụ: Ăn khá cuốn 😆"
+    ></textarea>
+
+  </div>
+
+  <!-- LINK -->
+  <div class="mb-4">
+
+    <label class="text-sm font-medium block mb-2">
+      Link affiliate
+    </label>
+
+    <input
+      id="link"
+      class="w-full p-4 rounded-2xl bg-slate-50"
+      placeholder="https://..."
+    >
+
+  </div>
+
+  <!-- GROUP -->
+  <div class="mb-5">
+
+    <label class="text-sm font-medium block mb-2">
+      Nhóm hàng
+    </label>
+
+    <select
+      id="tag"
+      onchange="handleCustomTag()"
+      class="w-full p-4 rounded-2xl bg-slate-50">
+
+      <option value="">
+        Chọn nhóm hàng
+      </option>
+
+      <option value="Đồ ăn">
+        Đồ ăn
+      </option>
+
+      <option value="Đồ dùng">
+        Đồ dùng
+      </option>
+
+      <option value="Mẹ & bé">
+        Mẹ & bé
+      </option>
+
+      <option value="Làm đẹp">
+        Làm đẹp
+      </option>
+
+      <option value="Điện tử">
+        Điện tử
+      </option>
+
+      <option value="Thời trang">
+        Thời trang
+      </option>
+
+      <option value="Nhà cửa">
+        Nhà cửa
+      </option>
+
+      <option value="Đồ hot">
+        Đồ hot
+      </option>
+
+      <option value="Khác">
+        Khác...
+      </option>
+
+    </select>
+
+    <!-- CUSTOM GROUP -->
+    <input
+      id="customTag"
+      class="w-full p-4 rounded-2xl bg-slate-50 mt-3 hidden"
+      placeholder="Nhập nhóm mới..."
+    >
+
+  </div>
+
+  <!-- BUTTON -->
+  <button
+    onclick="addItem()"
+    id="submitBtn"
+    class="w-full bg-sky-500 hover:bg-sky-600 transition text-white py-4 rounded-2xl font-semibold">
+
+    ➕ Thêm link
+
+  </button>
+
+</div>
+
+<script>
+
+// ================= API =================
+const API_URL =
+"https://script.google.com/macros/s/AKfycbyYHP33ZU3my7csHHTnHWUHTnKWKA83ZOxakeMX2W1FPjobRjp-hVShGDeud-C_-7y6/exec";
+
+// ================= CUSTOM GROUP =================
+function handleCustomTag(){
+
+  const tag =
+    document.getElementById("tag").value;
+
+  const custom =
+    document.getElementById("customTag");
+
+  if(tag === "Khác"){
+
+    custom.classList.remove("hidden");
+
+  }else{
+
+    custom.classList.add("hidden");
+  }
+}
+
+// ================= ID =================
+function generateId(title){
+
+  return title
+    .toLowerCase()
+    .trim()
+    .replaceAll(" ", "-")
+    .replace(/[^\w-]/g, "")
+    + "-"
+    + Date.now();
+}
+
+// ================= ADD =================
+async function addItem(){
+
+  const title =
+    document.getElementById("title")
+      .value
+      .trim();
+
+  const note =
+    document.getElementById("note")
+      .value
+      .trim();
+
+  const link =
+    document.getElementById("link")
+      .value
+      .trim();
+
+  let tag =
+    document.getElementById("tag")
+      .value;
+
+  if(tag === "Khác"){
+
+    tag =
+      document.getElementById("customTag")
+        .value
+        .trim();
+  }
+
+  if(!title || !link){
+
+    alert("Nhập thiếu rồi 😅");
+
+    return;
+  }
+
+  const btn =
+    document.getElementById("submitBtn");
+
+  btn.innerText = "Đang thêm...";
+  btn.disabled = true;
+
+  const body = {
+
+    action:"add",
+
+    id: generateId(title),
+
+    title,
+    note,
+    link,
+    tag
+  };
+
+  try{
+
+    const res = await fetch(API_URL, {
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"text/plain"
+      },
+
+      body: JSON.stringify(body)
+    });
+
+    const data = await res.json();
+
+    if(data.success){
+
+      alert("Đã thêm link 😎");
+
+      // RESET
+      document.getElementById("title").value = "";
+      document.getElementById("note").value = "";
+      document.getElementById("link").value = "";
+      document.getElementById("tag").value = "";
+      document.getElementById("customTag").value = "";
+
+      document
+        .getElementById("customTag")
+        .classList
+        .add("hidden");
+
+    }else{
+
+      alert(data.message || "Có lỗi 😢");
+    }
+
+  }catch(err){
+
+    console.error(err);
+
+    alert("Lỗi rồi 😢");
+  }
+
+  btn.innerText = "➕ Thêm link";
+  btn.disabled = false;
+}
+
+</script>
+
+</body>
+</html>
