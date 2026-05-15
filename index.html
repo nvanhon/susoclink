@@ -74,15 +74,82 @@ body{
 </div>
 
 <!-- SEARCH -->
-<div class="mb-4">
+<div class="mb-4 relative">
+
+  <div class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+    🔍
+  </div>
 
   <input
     id="searchInput"
     type="text"
     placeholder="Tìm sản phẩm..."
-    class="w-full bg-white rounded-2xl p-4 shadow border-0"
+    class="
+      w-full
+      bg-white
+      rounded-2xl
+      pl-12
+      pr-4
+      py-4
+      shadow
+      border-0
+    "
     oninput="filterLinks()"
   />
+
+</div>
+
+<!-- AFF REQUEST -->
+<div class="flex justify-end mb-5">
+
+  <button
+    onclick="toggleAffBox()"
+    class="
+      bg-white
+      border
+      border-gray-200
+      text-gray-600
+      px-4
+      py-2
+      rounded-xl
+      text-sm
+      hover:bg-gray-50
+      transition
+    ">
+
+    💌 Yêu cầu link AFF
+
+  </button>
+
+</div>
+
+<div
+  id="affBox"
+  class="hidden bg-white rounded-3xl p-4 shadow mb-5">
+
+  <input
+    id="affInput"
+    type="text"
+    placeholder="Dán link Shopee cần tìm..."
+    class="w-full border rounded-2xl p-3 mb-3"
+  />
+
+  <button
+    id="affSubmitBtn"
+    onclick="submitAffRequest()"
+    class="
+      w-full
+      bg-gray-900
+      text-white
+      py-3
+      rounded-2xl
+      font-medium
+      transition
+    ">
+
+    Gửi yêu cầu
+
+  </button>
 
 </div>
 
@@ -105,6 +172,9 @@ const CSV_URL =
 
 const APP_SCRIPT_URL =
 "https://script.google.com/macros/s/AKfycbyYHP33ZU3my7csHHTnHWUHTnKWKA83ZOxakeMX2W1FPjobRjp-hVShGDeud-C_-7y6/exec";
+
+const AFF_REQUEST_URL =
+"https://script.google.com/macros/s/AKfycbwxhHdSjlHW1Cmb9ukkeJDMQ4n3fHCmEYm1MnXX04LTRR1W_METowXKyWtUQeqXvXqK/exec";
 
 // ================= GLOBAL =================
 let ALL_ITEMS = [];
@@ -222,7 +292,15 @@ function isNew(dateStr){
 
   if(!dateStr) return false;
 
-  const created = new Date(dateStr);
+  const parts = dateStr.split("/");
+
+  if(parts.length !== 3) return false;
+
+  const day = Number(parts[0]);
+  const month = Number(parts[1]) - 1;
+  const year = Number(parts[2]);
+
+  const created = new Date(year, month, day);
 
   const now = new Date();
 
@@ -335,37 +413,77 @@ function filterLinks(){
   renderLinks(filtered);
 }
 
-// ================= TRACK =================
-async function increaseCopy(id){
-
-  fetch(
-    APP_SCRIPT_URL +
-    "?action=copy&id=" + id
-  );
-}
-
-async function increaseClick(id){
-
-  fetch(
-    APP_SCRIPT_URL +
-    "?action=click&id=" + id
-  );
-}
-
 // ================= COPY =================
-async function copyLink(link,id){
+async function copyLink(link){
 
   try{
 
     await navigator.clipboard.writeText(link);
-
-    increaseCopy(id);
 
     alert("Đã copy 😎");
 
   }catch(err){
 
     alert("Copy thất bại");
+  }
+}
+
+// ================= AFF =================
+function toggleAffBox(){
+
+  document
+    .getElementById("affBox")
+    .classList.toggle("hidden");
+}
+
+async function submitAffRequest(){
+
+  const input =
+    document.getElementById("affInput");
+
+  const btn =
+    document.getElementById("affSubmitBtn");
+
+  const link = input.value.trim();
+
+  if(!link){
+
+    alert("Nhập link Shopee đi 😅");
+    return;
+  }
+
+  try{
+
+    btn.disabled = true;
+
+    btn.innerHTML = "Đang gửi...";
+
+    await fetch(AFF_REQUEST_URL,{
+      method:"POST",
+      body:JSON.stringify({
+        link
+      })
+    });
+
+    btn.innerHTML = "Đã gửi 😎";
+
+    input.value = "";
+
+    setTimeout(()=>{
+
+      btn.disabled = false;
+
+      btn.innerHTML = "Gửi yêu cầu";
+
+    },1500);
+
+  }catch(err){
+
+    btn.disabled = false;
+
+    btn.innerHTML = "Gửi yêu cầu";
+
+    alert("Gửi thất bại 😢");
   }
 }
 
@@ -474,7 +592,7 @@ function renderLinks(items){
         <div class="grid grid-cols-2 gap-2">
 
           <button
-            onclick="copyLink('${item.link}','${item.id}')"
+            onclick="copyLink('${item.link}')"
             class="bg-sky-500 text-white py-3 rounded-2xl font-medium">
 
             🔗 Copy
@@ -484,8 +602,7 @@ function renderLinks(items){
           <a
             href="${item.link}"
             target="_blank"
-            onclick="increaseClick('${item.id}')"
-            class="bg-slate-100 py-3 rounded-2xl text-center font-medium">
+            class="bg-gray-200 text-gray-700 py-3 rounded-2xl text-center font-medium">
 
             👀 Xem
 

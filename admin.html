@@ -263,12 +263,19 @@ async function addItem(){
   const btn =
     document.getElementById("submitBtn");
 
-  btn.innerText = "Đang thêm...";
-  btn.disabled = true;
-
   try{
 
-    // ================= GET API =================
+    // ================= LOADING =================
+    btn.disabled = true;
+
+    btn.innerHTML = `
+      <div class="flex items-center justify-center gap-2">
+        <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+        <span>Đang thêm...</span>
+      </div>
+    `;
+
+    // ================= API =================
     const url =
       API_URL +
       "?action=add" +
@@ -284,7 +291,7 @@ async function addItem(){
 
     if(data.success){
 
-      alert("Đã thêm link 😎");
+      btn.innerHTML = "✅ Đã thêm";
 
       // RESET
       document.getElementById("title").value = "";
@@ -298,7 +305,19 @@ async function addItem(){
         .classList
         .add("hidden");
 
+      setTimeout(()=>{
+
+        btn.disabled = false;
+
+        btn.innerHTML = "➕ Thêm link";
+
+      },1500);
+
     }else{
+
+      btn.disabled = false;
+
+      btn.innerHTML = "➕ Thêm link";
 
       alert(data.message || "Có lỗi 😢");
     }
@@ -307,11 +326,12 @@ async function addItem(){
 
     console.error(err);
 
+    btn.disabled = false;
+
+    btn.innerHTML = "➕ Thêm link";
+
     alert("Lỗi rồi 😢");
   }
-
-  btn.innerText = "➕ Thêm link";
-  btn.disabled = false;
 }
 
 </script>
