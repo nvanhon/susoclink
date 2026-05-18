@@ -33,14 +33,18 @@ body{
   color:#dc2626;
 }
 
-.badge-new{
-  background:#dbeafe;
-  color:#2563eb;
-}
-
 .filter-active{
   background:#111827 !important;
   color:white !important;
+}
+
+.latest-glow{
+  background:#fef3c7;
+  border:2px solid #f59e0b;
+
+  box-shadow:
+    0 0 0 2px rgba(245,158,11,.18),
+    0 12px 35px rgba(245,158,11,.18);
 }
 
 </style>
@@ -170,9 +174,6 @@ body{
 const CSV_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vTW0wVa-qpkgSESYAAZdEIcpsHepYdr4SUdW0xzmAoi5-g9jTmIU5D2eVl364AYOtGkJcMxakoU3u1S/pub?gid=848640822&single=true&output=csv";
 
-const APP_SCRIPT_URL =
-"https://script.google.com/macros/s/AKfycbyYHP33ZU3my7csHHTnHWUHTnKWKA83ZOxakeMX2W1FPjobRjp-hVShGDeud-C_-7y6/exec";
-
 const AFF_REQUEST_URL =
 "https://script.google.com/macros/s/AKfycbwxhHdSjlHW1Cmb9ukkeJDMQ4n3fHCmEYm1MnXX04LTRR1W_METowXKyWtUQeqXvXqK/exec";
 
@@ -218,6 +219,51 @@ function parseCSV(text){
   }
 
   return result;
+}
+
+// ================= DATE =================
+function parseDate(str){
+
+  if(!str) return new Date(0);
+
+  const [datePart,timePart] =
+    str.trim().split(" ");
+
+  if(!datePart){
+    return new Date(0);
+  }
+
+  const d = datePart.split("/");
+
+  if(d.length !== 3){
+    return new Date(0);
+  }
+
+  const day = parseInt(d[0],10);
+  const month = parseInt(d[1],10) - 1;
+  const year = parseInt(d[2],10);
+
+  let hour = 0;
+  let minute = 0;
+  let second = 0;
+
+  if(timePart){
+
+    const t = timePart.split(":");
+
+    hour = parseInt(t[0] || 0,10);
+    minute = parseInt(t[1] || 0,10);
+    second = parseInt(t[2] || 0,10);
+  }
+
+  return new Date(
+    year,
+    month,
+    day,
+    hour,
+    minute,
+    second
+  );
 }
 
 // ================= LOAD =================
@@ -268,6 +314,18 @@ function sortItems(){
 
   ALL_ITEMS.sort((a,b)=>{
 
+    const dateA =
+      parseDate(a.created).getTime();
+
+    const dateB =
+      parseDate(b.created).getTime();
+
+    // mới nhất lên đầu
+    if(dateB !== dateA){
+      return dateB - dateA;
+    }
+
+    // cùng thời gian thì sort hot
     const scoreA =
       a.copy_count + a.click_count;
 
@@ -285,30 +343,6 @@ function isHot(item){
     item.copy_count >= 5
     || item.click_count >= 5
   );
-}
-
-// ================= NEW =================
-function isNew(dateStr){
-
-  if(!dateStr) return false;
-
-  const parts = dateStr.split("/");
-
-  if(parts.length !== 3) return false;
-
-  const day = Number(parts[0]);
-  const month = Number(parts[1]) - 1;
-  const year = Number(parts[2]);
-
-  const created = new Date(year, month, day);
-
-  const now = new Date();
-
-  const diff =
-    (now - created)
-    / (1000 * 60 * 60 * 24);
-
-  return diff <= 7;
 }
 
 // ================= FILTER =================
@@ -504,6 +538,9 @@ function renderLinks(items){
     return;
   }
 
+  const newestId =
+    ALL_ITEMS[0]?.id;
+
   let html = "";
 
   items.forEach(item=>{
@@ -519,6 +556,11 @@ function renderLinks(items){
 
         ${isHot(item)
           ? 'hot-glow'
+          : ''
+        }
+
+        ${item.id === newestId
+          ? 'latest-glow'
           : ''
         }
       ">
@@ -561,18 +603,6 @@ function renderLinks(items){
               ''
             }
 
-            ${
-              isNew(item.created)
-              ?
-              `
-              <span class="badge-new text-xs px-2 py-1 rounded-full">
-                ✨ MỚI
-              </span>
-              `
-              :
-              ''
-            }
-
           </div>
 
         </div>
@@ -602,7 +632,7 @@ function renderLinks(items){
           <a
             href="${item.link}"
             target="_blank"
-            class="bg-gray-200 text-gray-700 py-3 rounded-2xl text-center font-medium">
+            class="bg-gray-700 text-white py-3 rounded-2xl text-center font-medium hover:bg-gray-800 transition">
 
             👀 Xem
 
